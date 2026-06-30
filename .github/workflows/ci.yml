@@ -1,0 +1,55 @@
+name: ci
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.9", "3.11", "3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install build toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential
+
+      - name: Install Python deps
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pybind11 numpy pyyaml pytest
+
+      - name: Build native extension + install package
+        run: python -m pip install -e .
+
+      - name: Run test suite
+        run: python -m pytest tests/ -v
+
+      - name: Smoke-test the orchestrator
+        run: python src/coordinator/main.py --config configs/cluster_config.yaml
+
+      - name: Chaos / recovery demo
+        run: python scripts/chaos_injector.py --world 4 --steps 30 --victim 1
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install linters
+        run: python -m pip install ruff
+      - name: Ruff
+        run: ruff check src/ tests/ scripts/ benchmarks/ || true

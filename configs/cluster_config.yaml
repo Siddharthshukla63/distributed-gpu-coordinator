@@ -1,0 +1,29 @@
+# cluster_config.yaml
+# Topology and hyperparameters for the GPU cluster coordinator simulation.
+# Everything is sized to run on a single CPU machine in a few seconds while
+# still exercising the real ring (over TCP), real control plane, and real
+# async checkpointing.
+
+cluster:
+  world_size: 4              # number of data-parallel replicas (ring size N)
+  ring_base_port: 29500      # rank r listens on ring_base_port + r
+  control_port: 29400        # coordinator control-plane port
+  heartbeat_interval: 0.10   # workers send a heartbeat every 100 ms
+  heartbeat_timeout: 0.50    # a rank silent for >500 ms is declared DEAD
+
+model:
+  # Layer widths for the whole model. len-1 linear layers.
+  # 5 widths -> 4 linear layers, partitioned across the pipeline stages.
+  layer_dims: [64, 256, 256, 128, 32]
+  num_stages: 4              # pipeline-parallel stages within each replica
+
+training:
+  steps: 20                  # global optimisation steps
+  num_micro_batches: 8       # micro-batches per step (drives 1F1B fill)
+  micro_batch_size: 16
+  lr: 0.01
+  checkpoint_every: 5        # async checkpoint cadence (in steps)
+
+checkpoint:
+  root: ./_ckpt_store        # LocalObjectStore directory (stands in for S3/MinIO)
+  max_pending: 2             # async staging-queue depth (back-pressure threshold)

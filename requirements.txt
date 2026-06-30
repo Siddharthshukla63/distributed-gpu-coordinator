@@ -1,0 +1,4 @@
+numpy>=1.21
+pyyaml>=6.0
+pybind11>=2.10
+pytest>=7.0

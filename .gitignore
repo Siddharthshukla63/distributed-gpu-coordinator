@@ -1,0 +1,30 @@
+# Build artifacts
+build/
+dist/
+*.egg-info/
+*.so
+*.o
+*.a
+__pycache__/
+*.py[cod]
+
+# CMake
+src/cpp_core/build/
+CMakeCache.txt
+CMakeFiles/
+
+# Checkpoint stores (generated at runtime)
+_ckpt_store/
+_bench_ckpt/
+_chaos_ckpt/
+
+# Test / tooling caches
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Editor
+.vscode/
+.idea/
+*.swp
